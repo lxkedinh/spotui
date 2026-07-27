@@ -1,31 +1,47 @@
-use crate::event::{AppEvent, Event, EventHandler};
+use std::collections::HashMap;
+
+use crate::{
+    event::{AppEvent, Event, EventHandler},
+    music::{StreamingProvider, spotify::SpotifyProvider},
+};
+use config::Config;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
 /// Application.
-#[derive(Debug)]
 pub struct App {
     /// Is the application running?
     pub running: bool,
     pub show_controls: bool,
     /// Event handler.
     pub events: EventHandler,
-}
-
-impl Default for App {
-    fn default() -> Self {
-        Self {
-            running: true,
-            show_controls: false,
-            events: EventHandler::new(),
-        }
-    }
+    pub config: HashMap<String, String>,
+    pub provider: StreamingProvider,
 }
 
 impl App {
     /// Constructs a new instance of [`App`].
-    pub fn new() -> Self {
-        Self::default()
+    pub async fn new() -> Self {
+        let config = Config::builder()
+            .add_source(config::File::with_name("settings"))
+            .build()
+            .expect("Missing \"settings.json\" configuration file")
+            .try_deserialize::<HashMap<String, String>>()
+            .expect("Could not parse settings configuration file");
+
+        // Initialize the music provider client for the respective streaming service
+        let provider = match config["streamingService"].as_str() {
+            "Spotify" => StreamingProvider::Spotify(SpotifyProvider::new().await),
+            _ => panic!("Unsupported music streaming provider"),
+        };
+
+        Self {
+            running: true,
+            show_controls: false,
+            events: EventHandler::new(),
+            config: config,
+            provider: provider,
+        }
     }
 
     /// Run the application's main loop.
@@ -45,6 +61,7 @@ impl App {
                 Event::App(app_event) => match app_event {
                     AppEvent::Quit => self.quit(),
                     AppEvent::ToggleControls => self.toggle_controls(),
+                    AppEvent::Play => self.provider.play().await?,
                 },
             }
         }
@@ -60,6 +77,7 @@ impl App {
             }
             KeyCode::Char('\\') => self.events.send(AppEvent::ToggleControls),
             // Other handlers you could add here.
+            KeyCode::Char(' ') => self.events.send(AppEvent::Play),
             _ => {}
         }
         Ok(())
