@@ -9,9 +9,9 @@ pub enum StreamingProvider {
 }
 
 impl StreamingProvider {
-    pub async fn play(&self) -> Result<()> {
+    pub async fn toggle_playback(&mut self) -> Result<()> {
         match self {
-            StreamingProvider::Spotify(p) => p.play().await,
+            StreamingProvider::Spotify(p) => p.toggle_playback().await,
         }
     }
 }

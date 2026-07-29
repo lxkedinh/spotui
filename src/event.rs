@@ -34,7 +34,7 @@ pub enum AppEvent {
     ToggleControls,
     /// Quit the application.
     Quit,
-    Play,
+    TogglePlayback,
 }
 
 /// Terminal event handler.

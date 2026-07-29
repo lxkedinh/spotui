@@ -61,7 +61,7 @@ impl App {
                 Event::App(app_event) => match app_event {
                     AppEvent::Quit => self.quit(),
                     AppEvent::ToggleControls => self.toggle_controls(),
-                    AppEvent::Play => self.provider.play().await?,
+                    AppEvent::TogglePlayback => self.provider.toggle_playback().await?,
                 },
             }
         }
@@ -77,7 +77,7 @@ impl App {
             }
             KeyCode::Char('\\') => self.events.send(AppEvent::ToggleControls),
             // Other handlers you could add here.
-            KeyCode::Char(' ') => self.events.send(AppEvent::Play),
+            KeyCode::Char(' ') => self.events.send(AppEvent::TogglePlayback),
             _ => {}
         }
         Ok(())

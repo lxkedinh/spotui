@@ -7,7 +7,7 @@ use ratatui::{
     widgets::{Block, BorderType, Borders, Clear, Paragraph, Widget, Wrap},
 };
 
-use crate::app::App;
+use crate::{app::App, music::StreamingProvider};
 
 #[derive(Debug, Default, Setters)]
 struct Popup<'a> {
@@ -58,7 +58,16 @@ impl Widget for &App {
             .border_type(BorderType::Rounded);
 
         // TODO: placeholder text to verify app config working for now
-        let paragraph = Paragraph::new(self.config["streamingService"].clone()).block(nav_block);
+        let status_text = match &self.provider {
+            StreamingProvider::Spotify(p) => {
+                if p.is_playing {
+                    "Playing"
+                } else {
+                    "Paused"
+                }
+            }
+        };
+        let paragraph = Paragraph::new(status_text).block(nav_block);
 
         let [left_area, right_area] =
             Layout::horizontal([Constraint::Percentage(35), Constraint::Fill(1)]).areas(area);

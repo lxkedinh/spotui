@@ -1,9 +1,13 @@
 use std::io::Result;
 
-use rspotify::{AuthCodeSpotify, Config, Credentials, OAuth, clients::OAuthClient, scopes};
+use rspotify::{
+    AuthCodeSpotify, Config, Credentials, OAuth, clients::OAuthClient, model::AdditionalType,
+    scopes,
+};
 
 pub struct SpotifyProvider {
     client: AuthCodeSpotify,
+    pub is_playing: bool,
 }
 
 impl SpotifyProvider {
@@ -32,14 +36,61 @@ impl SpotifyProvider {
             .await
             .expect("Couldn't authenticate successfully");
 
-        Self { client: client }
+        let mut provider = Self {
+            client: client,
+            is_playing: false,
+        };
+
+        provider.init_playback_state().await.unwrap();
+
+        provider
     }
 
-    pub async fn play(&self) -> Result<()> {
-        self.client
-            .resume_playback(None, None)
+    async fn init_playback_state(&mut self) -> Result<()> {
+        let playback = self
+            .client
+            .current_playback(None, None::<&[AdditionalType]>)
             .await
-            .expect("Could not resume playback");
+            .expect("Could not get playback state 1")
+            .expect("Could not get playback state 2");
+
+        self.is_playing = playback.is_playing;
+
+        Ok(())
+    }
+
+    pub async fn toggle_playback(&mut self) -> Result<()> {
+        if self.is_playing {
+            self.pause().await.unwrap();
+        } else {
+            self.play().await.unwrap();
+        }
+
+        Ok(())
+    }
+
+    async fn play(&mut self) -> Result<()> {
+        if !self.is_playing {
+            self.client
+                .resume_playback(None, None)
+                .await
+                .expect("Could not resume playback");
+
+            self.is_playing = true;
+        }
+
+        Ok(())
+    }
+
+    async fn pause(&mut self) -> Result<()> {
+        if self.is_playing {
+            self.client
+                .pause_playback(None)
+                .await
+                .expect("Could not resume playback");
+
+            self.is_playing = false;
+        }
 
         Ok(())
     }
