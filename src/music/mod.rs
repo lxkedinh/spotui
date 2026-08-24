@@ -14,4 +14,16 @@ impl StreamingProvider {
             StreamingProvider::Spotify(p) => p.toggle_playback().await,
         }
     }
+
+    pub async fn skip(&mut self) -> Result<()> {
+        match self {
+            StreamingProvider::Spotify(p) => p.skip().await,
+        }
+    }
+
+    pub async fn rewind(&mut self) -> Result<()> {
+        match self {
+            StreamingProvider::Spotify(p) => p.rewind().await,
+        }
+    }
 }

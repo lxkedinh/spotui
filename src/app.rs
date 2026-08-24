@@ -62,6 +62,8 @@ impl App {
                     AppEvent::Quit => self.quit(),
                     AppEvent::ToggleControls => self.toggle_controls(),
                     AppEvent::TogglePlayback => self.provider.toggle_playback().await?,
+                    AppEvent::Skip => self.provider.skip().await?,
+                    AppEvent::Rewind => self.provider.rewind().await?,
                 },
             }
         }
@@ -78,6 +80,8 @@ impl App {
             KeyCode::Char('\\') => self.events.send(AppEvent::ToggleControls),
             // Other handlers you could add here.
             KeyCode::Char(' ') => self.events.send(AppEvent::TogglePlayback),
+            KeyCode::Char('<') => self.events.send(AppEvent::Skip),
+            KeyCode::Char('>') => self.events.send(AppEvent::Rewind),
             _ => {}
         }
         Ok(())

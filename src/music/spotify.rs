@@ -94,4 +94,22 @@ impl SpotifyProvider {
 
         Ok(())
     }
+
+    pub async fn skip(&mut self) -> Result<()> {
+        self.client
+            .next_track(None)
+            .await
+            .expect("Could not skip to next track");
+
+        Ok(())
+    }
+
+    pub async fn rewind(&mut self) -> Result<()> {
+        self.client
+            .previous_track(None)
+            .await
+            .expect("Could not rewind to previous track");
+
+        Ok(())
+    }
 }

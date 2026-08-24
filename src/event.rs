@@ -35,6 +35,8 @@ pub enum AppEvent {
     /// Quit the application.
     Quit,
     TogglePlayback,
+    Skip,
+    Rewind,
 }
 
 /// Terminal event handler.
